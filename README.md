@@ -17,7 +17,11 @@ One stylesheet, one script, no setup.
 </nav>
 ```
 
-That's the whole install. Copy the two files from `dist/`, or import them from a bundler:
+That's the whole install. Copy the two files from `dist/`, or add the package from GitHub and import it in a bundler:
+
+```sh
+npm install github:gking09/liquid-glass
+```
 
 ```js
 import "glass-tabbar";
