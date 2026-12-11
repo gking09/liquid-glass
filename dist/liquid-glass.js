@@ -1,3 +1,5 @@
+/*! liquid-glass | MIT | (c) George King | https://github.com/gking09/liquid-glass */
+
 // src/frameRate.ts
 function atHalfRate(gaps) {
   const kept = gaps.filter((gap) => gap > 0 && gap < 100);
@@ -120,7 +122,7 @@ function copyNear(el, near, twins) {
     }
     if (node.nodeType !== Node.ELEMENT_NODE) continue;
     const kid = node;
-    if (SKIP.has(kid.tagName) || kid.hasAttribute("data-glass-tabbar")) continue;
+    if (SKIP.has(kid.tagName) || kid.hasAttribute("data-liquid-glass")) continue;
     if (kid instanceof SVGElement) {
       const art = kid.cloneNode(true);
       anonymous(art);
@@ -154,7 +156,7 @@ function copyNear(el, near, twins) {
   return copy;
 }
 function pageOf(host) {
-  const bar = host.closest("[data-glass-tabbar]");
+  const bar = host.closest("[data-liquid-glass]");
   const picked = bar?.dataset.glassPage;
   return (picked ? document.querySelector(picked) : null) ?? document.querySelector("main") ?? document.body;
 }
@@ -162,10 +164,10 @@ var HANDED_DOWN = ["color", "font-family", "font-size", "font-weight", "font-sty
 var TIMED = 12;
 var ASK_EVERY = 4e3;
 function glassLens(host) {
-  rimFine = cssNumber(host, "--gt-rainbow", 1) ? FINE : 0;
+  rimFine = cssNumber(host, "--lg-rainbow", 1) ? FINE : 0;
   if (window.matchMedia("(prefers-contrast: more), (prefers-reduced-transparency: reduce)").matches) return () => {
   };
-  const bar = host.closest("[data-glass-tabbar]") ?? host;
+  const bar = host.closest("[data-liquid-glass]") ?? host;
   let stop = null;
   let asking = false;
   let asked = -ASK_EVERY;
@@ -210,7 +212,7 @@ function glassLens(host) {
   };
 }
 function fullGlass(host) {
-  const [bevel, band, swell] = ["gt-bevel", "gt-band", "gt-swell"].map((name) => {
+  const [bevel, band, swell] = ["lg-bevel", "lg-band", "lg-swell"].map((name) => {
     const el = document.createElement("div");
     el.className = name;
     return el;
@@ -218,20 +220,20 @@ function fullGlass(host) {
   band.append(swell);
   bevel.append(band);
   const shine = document.createElement("canvas");
-  shine.className = "gt-shine";
+  shine.className = "lg-shine";
   host.append(bevel, shine);
   const tint = document.createElement("span");
-  tint.className = "gt-tint";
+  tint.className = "lg-tint";
   bevel.after(tint);
   let tintCopy = null;
-  const bend = cssNumber(host, "--gt-bend", BEND);
-  const frost = cssNumber(host, "--gt-blur", FROST);
+  const bend = cssNumber(host, "--lg-bend", BEND);
+  const frost = cssNumber(host, "--lg-blur", FROST);
   const light = lightUp(host, shine, () => copy);
   const defs = document.createElementNS(NS, "svg");
   defs.setAttribute("aria-hidden", "true");
   Object.assign(defs.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" });
   document.body.append(defs);
-  const filterId = `gt-bevel-${Math.random().toString(36).slice(2, 8)}`;
+  const filterId = `lg-bevel-${Math.random().toString(36).slice(2, 8)}`;
   let shaped = "";
   let page = null;
   let copy = null;
@@ -259,7 +261,7 @@ function fullGlass(host) {
     const parents = getComputedStyle(page);
     for (const name of HANDED_DOWN) copy.style.setProperty(name, parents.getPropertyValue(name));
     Object.assign(copy.style, { position: "absolute", left: "0", top: "0", margin: "0", width: `${whole.width}px`, height: `${whole.height}px` });
-    const flood = getComputedStyle(host).getPropertyValue("--gt-ground").trim() || "#ffffff";
+    const flood = getComputedStyle(host).getPropertyValue("--lg-ground").trim() || "#ffffff";
     const size = `${Math.round(bar.width)}x${Math.round(bar.height)}|${flood}`;
     if (size !== shaped) {
       shaped = size;
@@ -280,9 +282,9 @@ function fullGlass(host) {
       });
     }
     swell.replaceChildren(copy);
-    if (host.getAttribute("data-glass-tint") !== "off") tintCopy = copy.cloneNode(true);
+    if (host.getAttribute("data-liquid-tint") !== "off") tintCopy = copy.cloneNode(true);
     const veil = document.createElement("div");
-    veil.className = "gt-veil";
+    veil.className = "lg-veil";
     if (tintCopy) veil.append(tintCopy);
     tint.replaceChildren(...tintCopy ? [veil] : []);
     for (const [from, to] of twins) {
@@ -317,7 +319,7 @@ function fullGlass(host) {
   };
   const root = document.body;
   const changes = new MutationObserver((list) => {
-    if (!list.some((m) => !m.target.closest?.("[data-glass-tabbar]"))) return;
+    if (!list.some((m) => !m.target.closest?.("[data-liquid-glass]"))) return;
     if (location.hash !== screen) {
       swell.replaceChildren();
       tint.replaceChildren();
@@ -451,7 +453,7 @@ function groundBehind(row) {
     if (had) return had;
     const look = getComputedStyle(el);
     const box = el.getBoundingClientRect();
-    const paint = { skip: !!el.closest("[data-glass-tabbar]") || look.visibility === "hidden", bg: colour(look.backgroundColor) ?? [0, 0, 0, 0], layers: [], box, shape: shapeOf(box, look), clips: [] };
+    const paint = { skip: !!el.closest("[data-liquid-glass]") || look.visibility === "hidden", bg: colour(look.backgroundColor) ?? [0, 0, 0, 0], layers: [], box, shape: shapeOf(box, look), clips: [] };
     seen.set(el, paint);
     if (paint.skip) return paint;
     const up = el.parentElement;
@@ -787,16 +789,16 @@ function lightUp(host, canvas, pageCopy) {
   let rim = null;
   let img = null;
   const drop = document.createElement("span");
-  drop.className = "gt-drop";
+  drop.className = "lg-drop";
   drop.setAttribute("aria-hidden", "true");
   drop.inert = true;
   const bend = document.createElement("span");
-  bend.className = "gt-drop-bend";
+  bend.className = "lg-drop-bend";
   const inside = document.createElement("span");
-  inside.className = "gt-drop-in";
+  inside.className = "lg-drop-in";
   bend.append(inside);
   const rainbow = document.createElement("canvas");
-  rainbow.className = "gt-drop-rainbow";
+  rainbow.className = "lg-drop-rainbow";
   const ink = rainbow.getContext("2d");
   const ground = row ? groundBehind(row) : null;
   let dots = null;
@@ -805,14 +807,14 @@ function lightUp(host, canvas, pageCopy) {
   const light7 = new Float32Array(21);
   const shown3 = new Float32Array(3);
   const marksLayer = document.createElement("span");
-  marksLayer.className = "gt-drop-marks";
+  marksLayer.className = "lg-drop-marks";
   drop.append(bend, rainbow, marksLayer);
   host.after(drop);
   const defs = document.createElementNS(NS, "svg");
   defs.setAttribute("aria-hidden", "true");
   Object.assign(defs.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" });
   document.body.append(defs);
-  const filterId = `gt-drop-${Math.random().toString(36).slice(2, 8)}`;
+  const filterId = `lg-drop-${Math.random().toString(36).slice(2, 8)}`;
   let dropSize = "";
   let held = false;
   let shown = false;
@@ -840,9 +842,9 @@ function lightUp(host, canvas, pageCopy) {
   let twins = [];
   let pageBox = null;
   let pageWas = null;
-  const pillEl = () => row?.querySelector(".gt-pill") ?? null;
-  const marks = () => [...row?.querySelectorAll(".gt-mark") ?? []].filter((el) => !drop.contains(el));
-  const tabs = () => [...row?.querySelectorAll(".gt-tab") ?? []].filter((el) => !drop.contains(el));
+  const pillEl = () => row?.querySelector(".lg-pill") ?? null;
+  const marks = () => [...row?.querySelectorAll(".lg-mark") ?? []].filter((el) => !drop.contains(el));
+  const tabs = () => [...row?.querySelectorAll(".lg-tab") ?? []].filter((el) => !drop.contains(el));
   const rowBox = () => row?.getBoundingClientRect() ?? new DOMRect();
   const centreOf = (el) => {
     const r = el.getBoundingClientRect();
@@ -854,29 +856,29 @@ function lightUp(host, canvas, pageCopy) {
     const W = row.offsetWidth;
     const H = row.offsetHeight;
     const around = document.createElement("span");
-    around.className = "gt-drop-page";
+    around.className = "lg-drop-page";
     const page = pageCopy();
     if (page) around.append(page.cloneNode(true));
     pageBox = around;
     pageWas = page;
     Object.assign(around.style, { width: `${W}px`, height: `${H}px` });
     const copy = row.cloneNode(true);
-    copy.querySelectorAll(".gt-lens, .gt-pill, .gt-drop").forEach((el) => el.remove());
+    copy.querySelectorAll(".lg-lens, .lg-pill, .lg-drop").forEach((el) => el.remove());
     copy.querySelectorAll("[id]").forEach(anonymous);
-    copy.removeAttribute("data-glass-tabbar");
-    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, background: `color-mix(in srgb, var(--gt-ground) ${LENS_WASH * 100}%, transparent)`, borderRadius: "999px", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
+    copy.removeAttribute("data-liquid-glass");
+    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, background: `color-mix(in srgb, var(--lg-ground) ${LENS_WASH * 100}%, transparent)`, borderRadius: "999px", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
     inside.replaceChildren(around, copy);
-    copy.querySelectorAll(".gt-mark").forEach((el) => {
+    copy.querySelectorAll(".lg-mark").forEach((el) => {
       el.style.visibility = "hidden";
     });
     const plain = row.cloneNode(true);
-    plain.querySelectorAll(".gt-lens, .gt-pill, .gt-drop").forEach((el) => el.remove());
+    plain.querySelectorAll(".lg-lens, .lg-pill, .lg-drop").forEach((el) => el.remove());
     plain.querySelectorAll("[id]").forEach(anonymous);
-    plain.removeAttribute("data-glass-tabbar");
+    plain.removeAttribute("data-liquid-glass");
     Object.assign(plain.style, { position: "absolute", left: "0", top: "0", width: `${W}px`, height: `${H}px`, background: "none", borderColor: "transparent", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
     Object.assign(marksLayer.style, { width: `${W}px`, height: `${H}px` });
     marksLayer.replaceChildren(plain);
-    twins = [...plain.querySelectorAll(".gt-mark")];
+    twins = [...plain.querySelectorAll(".lg-mark")];
     plain.querySelectorAll("[data-badge]").forEach((el) => {
       el.style.visibility = "hidden";
     });
@@ -1054,7 +1056,7 @@ function lightUp(host, canvas, pageCopy) {
     const paired = twins.length === real.length;
     for (const [i, mark] of real.entries()) {
       const still2 = shown ? "none" : "";
-      const tab = mark.closest(".gt-tab");
+      const tab = mark.closest(".lg-tab");
       if (tab && tab.style.scale !== still2) tab.style.scale = still2;
       const drawing = mark.querySelector("svg");
       if (drawing && drawing.style.scale !== still2) drawing.style.scale = still2;
@@ -1209,7 +1211,7 @@ function lightUp(host, canvas, pageCopy) {
   const along2 = (e) => e.clientX - rowBox().left;
   const down = (e) => {
     picked = -1e9;
-    if (still.matches || !row || !e.target.closest?.(".gt-tab")) return;
+    if (still.matches || !row || !e.target.closest?.(".lg-tab")) return;
     const pill = pillEl()?.getBoundingClientRect();
     if (!pill?.width) return;
     held = true;
@@ -1276,7 +1278,7 @@ function lightUp(host, canvas, pageCopy) {
   window.addEventListener("pointercancel", up, { passive: true });
   row?.addEventListener("click", clicked, true);
   row?.addEventListener("contextmenu", menu);
-  row?.setAttribute("data-gt-lens", "");
+  row?.setAttribute("data-lg-lens", "");
   return {
     shape(next, cw, ch) {
       if (!ctx) return;
@@ -1292,7 +1294,7 @@ function lightUp(host, canvas, pageCopy) {
       put(false);
       drop.remove();
       defs.remove();
-      row?.removeAttribute("data-gt-lens");
+      row?.removeAttribute("data-lg-lens");
       row?.removeEventListener("pointerdown", down);
       row?.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
@@ -1313,38 +1315,38 @@ function groundOf(el) {
   }
   return "#ffffff";
 }
-function glassTabbar(nav) {
+function liquidGlass(nav) {
   const had = bars.get(nav);
   if (had) return had.stop;
   const added = [];
   const tabs = () => [...nav.querySelectorAll(TABS)];
   const wrapped = [];
   for (const tab of tabs()) {
-    tab.classList.add("gt-tab");
+    tab.classList.add("lg-tab");
     for (const node of [...tab.childNodes]) {
       if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
         const label = document.createElement("span");
-        label.className = "gt-label";
+        label.className = "lg-label";
         node.replaceWith(label);
         label.append(node);
         wrapped.push([node, label]);
       }
     }
-    for (const kid of tab.children) if (!kid.hasAttribute("data-badge")) kid.classList.add("gt-mark");
+    for (const kid of tab.children) if (!kid.hasAttribute("data-badge")) kid.classList.add("lg-mark");
   }
   const host = document.createElement("span");
-  host.className = "gt-lens";
+  host.className = "lg-lens";
   host.setAttribute("aria-hidden", "true");
   host.inert = true;
   const pill = document.createElement("span");
-  pill.className = "gt-pill";
+  pill.className = "lg-pill";
   pill.setAttribute("aria-hidden", "true");
-  nav.classList.add("gt-bar");
+  nav.classList.add("lg-bar");
   nav.prepend(host, pill);
   added.push(host, pill);
-  const ground = !getComputedStyle(nav).getPropertyValue("--gt-ground").trim();
+  const ground = !getComputedStyle(nav).getPropertyValue("--lg-ground").trim();
   const paint = () => {
-    if (ground) nav.style.setProperty("--gt-ground", groundOf(nav.parentElement));
+    if (ground) nav.style.setProperty("--lg-ground", groundOf(nav.parentElement));
   };
   paint();
   const scheme = matchMedia("(prefers-color-scheme: dark)");
@@ -1355,22 +1357,22 @@ function glassTabbar(nav) {
       pill.style.opacity = "0";
       return;
     }
-    const inset = parseFloat(getComputedStyle(nav).getPropertyValue("--gt-pill-inset")) || 4;
+    const inset = parseFloat(getComputedStyle(nav).getPropertyValue("--lg-pill-inset")) || 4;
     pill.style.opacity = "";
     pill.style.width = `${now.offsetWidth}px`;
     pill.style.height = `${nav.clientHeight - 2 * inset}px`;
     pill.style.transform = `translate(${now.offsetLeft}px, ${inset}px)`;
   };
   place();
-  const ready = requestAnimationFrame(() => requestAnimationFrame(() => nav.setAttribute("data-gt-ready", "")));
+  const ready = requestAnimationFrame(() => requestAnimationFrame(() => nav.setAttribute("data-lg-ready", "")));
   const look = new MutationObserver(place);
   look.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
   const size = new ResizeObserver(place);
   size.observe(nav);
   void document.fonts?.ready.then(place);
   const clicked = (e) => {
-    if (nav.hasAttribute("data-glass-manual")) return;
-    const tab = e.target.closest(".gt-tab");
+    if (nav.hasAttribute("data-liquid-manual")) return;
+    const tab = e.target.closest(".lg-tab");
     if (!tab || !nav.contains(tab)) return;
     for (const t of tabs()) {
       if (t === tab) t.setAttribute("aria-current", "page");
@@ -1388,31 +1390,31 @@ function glassTabbar(nav) {
     scheme.removeEventListener("change", paint);
     for (const el of added) el.remove();
     for (const [text, label] of wrapped) label.replaceWith(text);
-    for (const el of nav.querySelectorAll(".gt-tab, .gt-mark")) el.classList.remove("gt-tab", "gt-mark");
-    nav.removeAttribute("data-gt-ready");
-    nav.classList.remove("gt-bar");
-    if (ground) nav.style.removeProperty("--gt-ground");
+    for (const el of nav.querySelectorAll(".lg-tab, .lg-mark")) el.classList.remove("lg-tab", "lg-mark");
+    nav.removeAttribute("data-lg-ready");
+    nav.classList.remove("lg-bar");
+    if (ground) nav.style.removeProperty("--lg-ground");
     bars.delete(nav);
   };
   bars.set(nav, { stop });
   return stop;
 }
-function glassTabbars(root = document) {
-  for (const nav of root.querySelectorAll("[data-glass-tabbar]")) glassTabbar(nav);
+function liquidGlassAll(root = document) {
+  for (const nav of root.querySelectorAll("[data-liquid-glass]")) liquidGlass(nav);
 }
 if (typeof document !== "undefined") {
   const start = () => {
-    glassTabbars();
+    liquidGlassAll();
     new MutationObserver((list) => {
       for (const m of list) {
         for (const node of m.addedNodes) {
           if (!(node instanceof HTMLElement)) continue;
-          if (node.matches("[data-glass-tabbar]")) glassTabbar(node);
-          else glassTabbars(node);
+          if (node.matches("[data-liquid-glass]")) liquidGlass(node);
+          else liquidGlassAll(node);
         }
         for (const node of m.removedNodes) {
           if (!(node instanceof HTMLElement)) continue;
-          for (const nav of [node, ...node.querySelectorAll("[data-glass-tabbar]")]) bars.get(nav)?.stop();
+          for (const nav of [node, ...node.querySelectorAll("[data-liquid-glass]")]) bars.get(nav)?.stop();
         }
       }
     }).observe(document.body, { childList: true, subtree: true });
@@ -1421,6 +1423,6 @@ if (typeof document !== "undefined") {
   else start();
 }
 export {
-  glassTabbar,
-  glassTabbars
+  liquidGlass,
+  liquidGlassAll
 };

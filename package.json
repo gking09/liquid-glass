@@ -1,17 +1,17 @@
 {
-  "name": "glass-tabbar",
+  "name": "liquid-glass",
   "version": "1.0.0",
   "description": "A floating glass tab bar for the web: frosted, with a bent rim and a lens you can drag. One stylesheet, one script, no setup.",
   "type": "module",
-  "main": "./dist/glass-tabbar.js",
-  "module": "./dist/glass-tabbar.js",
+  "main": "./dist/liquid-glass.js",
+  "module": "./dist/liquid-glass.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/glass-tabbar.js"
+      "import": "./dist/liquid-glass.js"
     },
-    "./style.css": "./dist/glass-tabbar.css"
+    "./style.css": "./dist/liquid-glass.css"
   },
   "files": [
     "dist",
@@ -20,8 +20,8 @@
     "NOTICE"
   ],
   "sideEffects": [
-    "./dist/glass-tabbar.js",
-    "./dist/glass-tabbar.min.js",
+    "./dist/liquid-glass.js",
+    "./dist/liquid-glass.min.js",
     "*.css"
   ],
   "scripts": {
@@ -42,6 +42,10 @@
     "ios"
   ],
   "license": "MIT",
+  "author": {
+    "name": "George King",
+    "url": "https://github.com/gking09"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gking09/liquid-glass.git"

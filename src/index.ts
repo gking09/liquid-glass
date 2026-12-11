@@ -1,15 +1,15 @@
 import { glassLens } from "./lens";
 
 /**
- * A floating glass tab bar. Put `data-glass-tabbar` on a <nav> whose children
+ * A floating glass tab bar. Put `data-liquid-glass` on a <nav> whose children
  * are links or buttons, load the stylesheet and this script, and it works:
  *
- *   <nav data-glass-tabbar aria-label="Main">
+ *   <nav data-liquid-glass aria-label="Main">
  *     <a href="#home" aria-current="page"><svg>…</svg><span>Home</span></a>
  *     <a href="#search"><svg>…</svg><span>Search</span></a>
  *   </nav>
  *
- * Everything else is CSS variables (see the README). `glassTabbar(nav)` is
+ * Everything else is CSS variables (see the README). `liquidGlass(nav)` is
  * there for a bar made after the page loads; bars on the page, and any added
  * later, are found on their own.
  */
@@ -29,7 +29,7 @@ function groundOf(el: Element | null): string {
 }
 
 /** Switches the bar on; returns the function that takes it off again. */
-export function glassTabbar(nav: HTMLElement): () => void {
+export function liquidGlass(nav: HTMLElement): () => void {
   const had = bars.get(nav);
   if (had) return had.stop;
 
@@ -39,34 +39,34 @@ export function glassTabbar(nav: HTMLElement): () => void {
   /* Each tab is some marks (an icon, a label) and maybe a badge. Bare text becomes a label. */
   const wrapped: [Text, HTMLElement][] = [];
   for (const tab of tabs()) {
-    tab.classList.add("gt-tab");
+    tab.classList.add("lg-tab");
     for (const node of [...tab.childNodes]) {
       if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
         const label = document.createElement("span");
-        label.className = "gt-label";
+        label.className = "lg-label";
         node.replaceWith(label);
         label.append(node);
         wrapped.push([node as Text, label]);
       }
     }
-    for (const kid of tab.children) if (!kid.hasAttribute("data-badge")) kid.classList.add("gt-mark");
+    for (const kid of tab.children) if (!kid.hasAttribute("data-badge")) kid.classList.add("lg-mark");
   }
 
   const host = document.createElement("span");
-  host.className = "gt-lens";
+  host.className = "lg-lens";
   host.setAttribute("aria-hidden", "true");
   host.inert = true;
   const pill = document.createElement("span");
-  pill.className = "gt-pill";
+  pill.className = "lg-pill";
   pill.setAttribute("aria-hidden", "true");
-  nav.classList.add("gt-bar");
+  nav.classList.add("lg-bar");
   nav.prepend(host, pill);
   added.push(host, pill);
 
   /* The colour behind the bar, unless the page has said what it is. */
-  const ground = !getComputedStyle(nav).getPropertyValue("--gt-ground").trim();
+  const ground = !getComputedStyle(nav).getPropertyValue("--lg-ground").trim();
   const paint = () => {
-    if (ground) nav.style.setProperty("--gt-ground", groundOf(nav.parentElement));
+    if (ground) nav.style.setProperty("--lg-ground", groundOf(nav.parentElement));
   };
   paint();
   const scheme = matchMedia("(prefers-color-scheme: dark)");
@@ -79,7 +79,7 @@ export function glassTabbar(nav: HTMLElement): () => void {
       pill.style.opacity = "0";
       return;
     }
-    const inset = parseFloat(getComputedStyle(nav).getPropertyValue("--gt-pill-inset")) || 4;
+    const inset = parseFloat(getComputedStyle(nav).getPropertyValue("--lg-pill-inset")) || 4;
     pill.style.opacity = "";
     pill.style.width = `${now.offsetWidth}px`;
     pill.style.height = `${nav.clientHeight - 2 * inset}px`;
@@ -87,7 +87,7 @@ export function glassTabbar(nav: HTMLElement): () => void {
   };
   place();
   /* Two frames on, so the first placement does not slide in from nowhere. */
-  const ready = requestAnimationFrame(() => requestAnimationFrame(() => nav.setAttribute("data-gt-ready", "")));
+  const ready = requestAnimationFrame(() => requestAnimationFrame(() => nav.setAttribute("data-lg-ready", "")));
 
   const look = new MutationObserver(place);
   look.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
@@ -97,8 +97,8 @@ export function glassTabbar(nav: HTMLElement): () => void {
 
   /* A tap on a tab makes it the current one, unless the page says it keeps that to itself. */
   const clicked = (e: Event) => {
-    if (nav.hasAttribute("data-glass-manual")) return;
-    const tab = (e.target as Element).closest<HTMLElement>(".gt-tab");
+    if (nav.hasAttribute("data-liquid-manual")) return;
+    const tab = (e.target as Element).closest<HTMLElement>(".lg-tab");
     if (!tab || !nav.contains(tab)) return;
     for (const t of tabs()) {
       if (t === tab) t.setAttribute("aria-current", "page");
@@ -118,10 +118,10 @@ export function glassTabbar(nav: HTMLElement): () => void {
     scheme.removeEventListener("change", paint);
     for (const el of added) el.remove();
     for (const [text, label] of wrapped) label.replaceWith(text);
-    for (const el of nav.querySelectorAll(".gt-tab, .gt-mark")) el.classList.remove("gt-tab", "gt-mark");
-    nav.removeAttribute("data-gt-ready");
-    nav.classList.remove("gt-bar");
-    if (ground) nav.style.removeProperty("--gt-ground");
+    for (const el of nav.querySelectorAll(".lg-tab, .lg-mark")) el.classList.remove("lg-tab", "lg-mark");
+    nav.removeAttribute("data-lg-ready");
+    nav.classList.remove("lg-bar");
+    if (ground) nav.style.removeProperty("--lg-ground");
     bars.delete(nav);
   };
   bars.set(nav, { stop });
@@ -129,23 +129,23 @@ export function glassTabbar(nav: HTMLElement): () => void {
 }
 
 /** Finds every bar on the page, now and as the page changes. */
-export function glassTabbars(root: ParentNode = document): void {
-  for (const nav of root.querySelectorAll<HTMLElement>("[data-glass-tabbar]")) glassTabbar(nav);
+export function liquidGlassAll(root: ParentNode = document): void {
+  for (const nav of root.querySelectorAll<HTMLElement>("[data-liquid-glass]")) liquidGlass(nav);
 }
 
 if (typeof document !== "undefined") {
   const start = () => {
-    glassTabbars();
+    liquidGlassAll();
     new MutationObserver((list) => {
       for (const m of list) {
         for (const node of m.addedNodes) {
           if (!(node instanceof HTMLElement)) continue;
-          if (node.matches("[data-glass-tabbar]")) glassTabbar(node);
-          else glassTabbars(node);
+          if (node.matches("[data-liquid-glass]")) liquidGlass(node);
+          else liquidGlassAll(node);
         }
         for (const node of m.removedNodes) {
           if (!(node instanceof HTMLElement)) continue;
-          for (const nav of [node, ...node.querySelectorAll<HTMLElement>("[data-glass-tabbar]")]) bars.get(nav)?.stop();
+          for (const nav of [node, ...node.querySelectorAll<HTMLElement>("[data-liquid-glass]")]) bars.get(nav)?.stop();
         }
       }
     }).observe(document.body, { childList: true, subtree: true });

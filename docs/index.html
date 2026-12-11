@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>glass-tabbar: a glass tab bar for the web</title>
+  <title>liquid-glass: a glass tab bar for the web</title>
   <meta name="description" content="A floating glass tab bar with a bent rim and a lens you can drag. One stylesheet, one script, no setup.">
-  <link rel="stylesheet" href="glass-tabbar.css">
+  <link rel="stylesheet" href="liquid-glass.css">
   <style>
     :root { color-scheme: light dark; --bg: #f4f5f8; --text: #14161c; --muted: #5b6270; --line: #e1e4ea; --card: #ffffff; }
     @media (prefers-color-scheme: dark) { :root { --bg: #101218; --text: #eef0f5; --muted: #9aa1b0; --line: #262a34; --card: #181b23; } }
@@ -25,8 +25,8 @@
     .row label { font-size: 15px; }
     .row output { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
     input[type="color"] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; }
-    input[type="range"] { flex: 1; max-width: 200px; accent-color: var(--gt-accent, #2563eb); }
-    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--gt-accent, #2563eb); }
+    input[type="range"] { flex: 1; max-width: 200px; accent-color: var(--lg-accent, #2563eb); }
+    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--lg-accent, #2563eb); }
     .grounds { display: grid; gap: 14px; }
     .band { border-radius: 18px; min-height: 150px; padding: 18px; color: #fff; font-weight: 600; display: flex; align-items: flex-end; }
     .sunset { background: linear-gradient(135deg, #ff7a59, #c13a8f 55%, #4b2a9b); }
@@ -38,19 +38,21 @@
     .list li:last-child { border-bottom: 0; }
     .list b { display: block; font-weight: 600; }
     .list span { color: var(--muted); font-size: 14px; }
-    a { color: var(--gt-accent, #2563eb); }
+    a { color: var(--lg-accent, #2563eb); }
+    .credit { margin: 28px 0 24px; font-size: 13px; color: #6b7280; text-align: center; }
+    .credit a { color: inherit; text-underline-offset: 2px; }
   </style>
 </head>
 <body>
 <main>
-  <h1>glass-tabbar</h1>
+  <h1>liquid-glass</h1>
   <p>A floating glass tab bar. Press and hold a tab to lift the lens, then slide it along the bar. Scroll, and the page bends at the rim as it passes underneath.</p>
 
   <h2>Use it</h2>
-  <pre>&lt;link rel="stylesheet" href="glass-tabbar.css"&gt;
-&lt;script src="glass-tabbar.min.js" defer&gt;&lt;/script&gt;
+  <pre>&lt;link rel="stylesheet" href="liquid-glass.css"&gt;
+&lt;script src="liquid-glass.min.js" defer&gt;&lt;/script&gt;
 
-&lt;nav data-glass-tabbar aria-label="Main"&gt;
+&lt;nav data-liquid-glass aria-label="Main"&gt;
   &lt;button aria-current="page"&gt;&lt;svg&gt;…&lt;/svg&gt;&lt;span&gt;Home&lt;/span&gt;&lt;/button&gt;
   &lt;button&gt;&lt;svg&gt;…&lt;/svg&gt;&lt;span&gt;Search&lt;/span&gt;&lt;/button&gt;
 &lt;/nav&gt;</pre>
@@ -78,9 +80,10 @@
     <div class="band ocean">Ocean</div>
     <div class="band dots">Dots</div>
   </div>
+  <p class="credit">Made by <a href="https://github.com/gking09">George King</a>. <a href="https://github.com/gking09/liquid-glass">Source and docs on GitHub</a>.</p>
 </main>
 
-<nav data-glass-tabbar aria-label="Main">
+<nav data-liquid-glass aria-label="Main">
   <button type="button" aria-current="page">
     <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
     <span>Home</span>
@@ -99,17 +102,17 @@
   </button>
 </nav>
 
-<script src="glass-tabbar.min.js" defer></script>
+<script src="liquid-glass.min.js" defer></script>
 <script>
-  const nav = document.querySelector("[data-glass-tabbar]");
+  const nav = document.querySelector("[data-liquid-glass]");
   const set = (name, value) => nav.style.setProperty(name, value);
   const bind = (id, fn) => document.getElementById(id).addEventListener("input", (e) => fn(e.target));
-  bind("accent", (el) => set("--gt-accent", el.value));
-  bind("glass", (el) => set("--gt-glass", el.value));
-  bind("blur", (el) => { set("--gt-blur", el.value + "px"); document.getElementById("blurOut").textContent = el.value + "px"; });
-  bind("bend", (el) => { set("--gt-bend", el.value); document.getElementById("bendOut").textContent = el.value + "px"; });
-  bind("height", (el) => { set("--gt-height", el.value + "px"); document.getElementById("heightOut").textContent = el.value + "px"; });
-  bind("rainbow", (el) => set("--gt-rainbow", el.checked ? "1" : "0"));
+  bind("accent", (el) => set("--lg-accent", el.value));
+  bind("glass", (el) => set("--lg-glass", el.value));
+  bind("blur", (el) => { set("--lg-blur", el.value + "px"); document.getElementById("blurOut").textContent = el.value + "px"; });
+  bind("bend", (el) => { set("--lg-bend", el.value); document.getElementById("bendOut").textContent = el.value + "px"; });
+  bind("height", (el) => { set("--lg-height", el.value + "px"); document.getElementById("heightOut").textContent = el.value + "px"; });
+  bind("rainbow", (el) => set("--lg-rainbow", el.checked ? "1" : "0"));
   bind("dark", (el) => { document.documentElement.dataset.theme = el.checked ? "dark" : "light"; nav.dataset.theme = el.checked ? "dark" : "light"; });
 </script>
 </body>

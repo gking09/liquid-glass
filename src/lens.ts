@@ -20,11 +20,11 @@ import { atHalfRate } from "./frameRate";
 
 /** The depth of the bevel, in pixels: the band that bends. Under half the bar's height, so the middle stays flat. */
 const RIM = 24;
-/** How far the steepest part of the bevel shifts what is behind it, in pixels (--gt-bend). */
+/** How far the steepest part of the bevel shifts what is behind it, in pixels (--lg-bend). */
 const BEND = 22;
 /** How much further red bends than green, and blue less, as a share of BEND. */
 const SPLIT = 0.55;
-/** The blur in the middle of the bar, in pixels: the same as --gt-blur, so the rim melts into it. */
+/** The blur in the middle of the bar, in pixels: the same as --lg-blur, so the rim melts into it. */
 const FROST = 6;
 const NS = "http://www.w3.org/2000/svg";
 /** How far above and below the bar the page is copied, in pixels. */
@@ -32,7 +32,7 @@ const REACH = 480;
 /** Never copied: they play, load or run. */
 const SKIP = new Set(["IFRAME", "VIDEO", "AUDIO", "SCRIPT", "STYLE"]);
 
-/** A number set in CSS on the bar, such as `--gt-bend: 22`, or a length in pixels. */
+/** A number set in CSS on the bar, such as `--lg-bend: 22`, or a length in pixels. */
 function cssNumber(el: Element, name: string, fallback: number): number {
   const n = parseFloat(getComputedStyle(el).getPropertyValue(name));
   return Number.isFinite(n) ? n : fallback;
@@ -194,7 +194,7 @@ function copyNear(el: Element, near: (box: DOMRect) => boolean, twins: Map<Eleme
     }
     if (node.nodeType !== Node.ELEMENT_NODE) continue;
     const kid = node as HTMLElement;
-    if (SKIP.has(kid.tagName) || kid.hasAttribute("data-glass-tabbar")) continue;
+    if (SKIP.has(kid.tagName) || kid.hasAttribute("data-liquid-glass")) continue;
     if (kid instanceof SVGElement) {
       const art = kid.cloneNode(true) as Element;
       anonymous(art);
@@ -231,9 +231,9 @@ function copyNear(el: Element, near: (box: DOMRect) => boolean, twins: Map<Eleme
   return copy;
 }
 
-/** The page the bar floats over: `data-glass-page="#selector"` on the bar, else <main>, else the body. */
+/** The page the bar floats over: `data-liquid-page="#selector"` on the bar, else <main>, else the body. */
 function pageOf(host: HTMLElement): HTMLElement | null {
-  const bar = host.closest<HTMLElement>("[data-glass-tabbar]");
+  const bar = host.closest<HTMLElement>("[data-liquid-glass]");
   const picked = bar?.dataset.glassPage;
   return (picked ? document.querySelector<HTMLElement>(picked) : null) ?? document.querySelector<HTMLElement>("main") ?? document.body;
 }
@@ -253,11 +253,11 @@ const ASK_EVERY = 4000;
  * and a return to the app, so the glass comes back once the phone recovers.
  */
 export function glassLens(host: HTMLElement): () => void {
-  /* `--gt-rainbow: 0` leaves the colour fringe out. */
-  rimFine = cssNumber(host, "--gt-rainbow", 1) ? FINE : 0;
+  /* `--lg-rainbow: 0` leaves the colour fringe out. */
+  rimFine = cssNumber(host, "--lg-rainbow", 1) ? FINE : 0;
   /* The bar is solid for these two settings, so there is nothing to copy. */
   if (window.matchMedia("(prefers-contrast: more), (prefers-reduced-transparency: reduce)").matches) return () => {};
-  const bar = host.closest<HTMLElement>("[data-glass-tabbar]") ?? host;
+  const bar = host.closest<HTMLElement>("[data-liquid-glass]") ?? host;
   let stop: (() => void) | null = null;
   let asking = false;
   let asked = -ASK_EVERY;
@@ -309,7 +309,7 @@ export function glassLens(host: HTMLElement): () => void {
 function fullGlass(host: HTMLElement): () => void {
 
   /* Three boxes: one holds the rim, one cuts the band out, one bends the copy. */
-  const [bevel, band, swell] = ["gt-bevel", "gt-band", "gt-swell"].map((name) => {
+  const [bevel, band, swell] = ["lg-bevel", "lg-band", "lg-swell"].map((name) => {
     const el = document.createElement("div");
     el.className = name;
     return el;
@@ -318,16 +318,16 @@ function fullGlass(host: HTMLElement): () => void {
   bevel.append(band);
   /* And the light, drawn afresh while it moves. */
   const shine = document.createElement("canvas");
-  shine.className = "gt-shine";
+  shine.className = "lg-shine";
   host.append(bevel, shine);
   /* The bar takes the colour of what is behind it, as a native bar does: the
      page again, blurred to its average and frosted, over the bent rim. */
   const tint = document.createElement("span");
-  tint.className = "gt-tint";
+  tint.className = "lg-tint";
   bevel.after(tint);
   let tintCopy: HTMLElement | null = null;
-  const bend = cssNumber(host, "--gt-bend", BEND);
-  const frost = cssNumber(host, "--gt-blur", FROST);
+  const bend = cssNumber(host, "--lg-bend", BEND);
+  const frost = cssNumber(host, "--lg-blur", FROST);
   const light = lightUp(host, shine, () => copy);
   /* The filter is redrawn whenever the bar changes size. It lives in <body>:
      Safari ignores one kept inside the bar. */
@@ -335,7 +335,7 @@ function fullGlass(host: HTMLElement): () => void {
   defs.setAttribute("aria-hidden", "true");
   Object.assign(defs.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" });
   document.body.append(defs);
-  const filterId = `gt-bevel-${Math.random().toString(36).slice(2, 8)}`;
+  const filterId = `lg-bevel-${Math.random().toString(36).slice(2, 8)}`;
   let shaped = "";
 
   let page: HTMLElement | null = null;
@@ -369,7 +369,7 @@ function fullGlass(host: HTMLElement): () => void {
     const parents = getComputedStyle(page);
     for (const name of HANDED_DOWN) copy.style.setProperty(name, parents.getPropertyValue(name));
     Object.assign(copy.style, { position: "absolute", left: "0", top: "0", margin: "0", width: `${whole.width}px`, height: `${whole.height}px` });
-    const flood = getComputedStyle(host).getPropertyValue("--gt-ground").trim() || "#ffffff";
+    const flood = getComputedStyle(host).getPropertyValue("--lg-ground").trim() || "#ffffff";
     const size = `${Math.round(bar.width)}x${Math.round(bar.height)}|${flood}`;
     if (size !== shaped) {
       shaped = size;
@@ -389,11 +389,11 @@ function fullGlass(host: HTMLElement): () => void {
         });
     }
     swell.replaceChildren(copy);
-    /* The colour wash can be left out with data-glass-tint="off". */
-    if (host.getAttribute("data-glass-tint") !== "off") tintCopy = copy.cloneNode(true) as HTMLElement;
+    /* The colour wash can be left out with data-liquid-tint="off". */
+    if (host.getAttribute("data-liquid-tint") !== "off") tintCopy = copy.cloneNode(true) as HTMLElement;
     /* The blur runs on a box the size of the bar, not on the page-sized copy inside it: that would be filtered whole on every scroll frame. */
     const veil = document.createElement("div");
-    veil.className = "gt-veil";
+    veil.className = "lg-veil";
     if (tintCopy) veil.append(tintCopy);
     tint.replaceChildren(...(tintCopy ? [veil] : []));
     for (const [from, to] of twins) {
@@ -438,7 +438,7 @@ function fullGlass(host: HTMLElement): () => void {
   const root = document.body;
   const changes = new MutationObserver((list) => {
     // The bar's own changes (the pill, this copy) are not the page's.
-    if (!list.some((m) => !(m.target as Element).closest?.("[data-glass-tabbar]"))) return;
+    if (!list.some((m) => !(m.target as Element).closest?.("[data-liquid-glass]"))) return;
     // The last screen must not stay behind the glass while the next one loads.
     if (location.hash !== screen) {
       swell.replaceChildren();
@@ -622,7 +622,7 @@ function groundBehind(row: HTMLElement) {
     if (had) return had;
     const look = getComputedStyle(el);
     const box = el.getBoundingClientRect();
-    const paint: Paint = { skip: !!el.closest("[data-glass-tabbar]") || look.visibility === "hidden", bg: colour(look.backgroundColor) ?? [0, 0, 0, 0], layers: [], box, shape: shapeOf(box, look), clips: [] };
+    const paint: Paint = { skip: !!el.closest("[data-liquid-glass]") || look.visibility === "hidden", bg: colour(look.backgroundColor) ?? [0, 0, 0, 0], layers: [], box, shape: shapeOf(box, look), clips: [] };
     seen.set(el, paint);
     if (paint.skip) return paint;
     /* Whatever cuts its parent off cuts it off too. */
@@ -916,7 +916,7 @@ const END_RICH = 0.5;
     drawings squeezed into the rim smear away before they can show twice. */
 const VEIL = 0.5;
 const VEIL_WHOLE = 0.4;
-/** How much of the page's own colour the glass of the lifted lens lays over what is behind it. Matches .gt-drop-bend::after. */
+/** How much of the page's own colour the glass of the lifted lens lays over what is behind it. Matches .lg-drop-bend::after. */
 const LENS_WASH = 0.4;
 /** The rainbow is drawn at this many dots to a pixel. */
 const FINE = 2;
@@ -943,20 +943,20 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
 
   /* The lens: a box that clips a magnified, recoloured copy of the tabs. */
   const drop = document.createElement("span");
-  drop.className = "gt-drop";
+  drop.className = "lg-drop";
   drop.setAttribute("aria-hidden", "true");
   drop.inert = true;
   /* The rim bends outwards, as a real lens does, so it shows what lies just
      past its edge squeezed in, split into colour: the bent box is larger than
      the lens by ROOM all round, and the lens cuts it back to its shape. */
   const bend = document.createElement("span");
-  bend.className = "gt-drop-bend";
+  bend.className = "lg-drop-bend";
   const inside = document.createElement("span");
-  inside.className = "gt-drop-in";
+  inside.className = "lg-drop-in";
   bend.append(inside);
   /* The rainbow, painted over the bent copy: see groundBehind. */
   const rainbow = document.createElement("canvas");
-  rainbow.className = "gt-drop-rainbow";
+  rainbow.className = "lg-drop-rainbow";
   const ink = rainbow.getContext("2d");
   const ground = row ? groundBehind(row) : null;
   /* Every dot of the rim that bends enough to split light: where it is, which way it looks out, and how far. */
@@ -968,7 +968,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
   /* The tabs' icons and words in the chosen colour, over the glass and never bent: they stand exactly on the real
      ones, so a mark half under the lens is one mark that changes colour at the cut. */
   const marksLayer = document.createElement("span");
-  marksLayer.className = "gt-drop-marks";
+  marksLayer.className = "lg-drop-marks";
   drop.append(bend, rainbow, marksLayer);
   /* Straight after the bar's glass and under the highlight and the button:
      Safari skips an SVG filter on a layer of its own, and anything drawn over
@@ -978,7 +978,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
   defs.setAttribute("aria-hidden", "true");
   Object.assign(defs.style, { position: "absolute", width: "0", height: "0", overflow: "hidden" });
   document.body.append(defs);
-  const filterId = `gt-drop-${Math.random().toString(36).slice(2, 8)}`;
+  const filterId = `lg-drop-${Math.random().toString(36).slice(2, 8)}`;
   let dropSize = "";
 
   let held = false;
@@ -1013,9 +1013,9 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
   let pageBox: HTMLElement | null = null;
   let pageWas: HTMLElement | null = null;
 
-  const pillEl = () => row?.querySelector<HTMLElement>(".gt-pill") ?? null;
-  const marks = () => [...(row?.querySelectorAll<HTMLElement>(".gt-mark") ?? [])].filter((el) => !drop.contains(el));
-  const tabs = () => [...(row?.querySelectorAll<HTMLElement>(".gt-tab") ?? [])].filter((el) => !drop.contains(el));
+  const pillEl = () => row?.querySelector<HTMLElement>(".lg-pill") ?? null;
+  const marks = () => [...(row?.querySelectorAll<HTMLElement>(".lg-mark") ?? [])].filter((el) => !drop.contains(el));
+  const tabs = () => [...(row?.querySelectorAll<HTMLElement>(".lg-tab") ?? [])].filter((el) => !drop.contains(el));
   const rowBox = () => row?.getBoundingClientRect() ?? new DOMRect();
   const centreOf = (el: Element) => {
     const r = el.getBoundingClientRect();
@@ -1032,32 +1032,32 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
     const W = row.offsetWidth;
     const H = row.offsetHeight;
     const around = document.createElement("span");
-    around.className = "gt-drop-page";
+    around.className = "lg-drop-page";
     const page = pageCopy();
     if (page) around.append(page.cloneNode(true));
     pageBox = around;
     pageWas = page;
     Object.assign(around.style, { width: `${W}px`, height: `${H}px` });
     const copy = row.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll(".gt-lens, .gt-pill, .gt-drop").forEach((el) => el.remove());
+    copy.querySelectorAll(".lg-lens, .lg-pill, .lg-drop").forEach((el) => el.remove());
     copy.querySelectorAll("[id]").forEach(anonymous);
-    copy.removeAttribute("data-glass-tabbar");
-    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, background: `color-mix(in srgb, var(--gt-ground) ${LENS_WASH * 100}%, transparent)`, borderRadius: "999px", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
+    copy.removeAttribute("data-liquid-glass");
+    Object.assign(copy.style, { position: "absolute", left: "0", top: "0", width: `${row.offsetWidth}px`, height: `${row.offsetHeight}px`, background: `color-mix(in srgb, var(--lg-ground) ${LENS_WASH * 100}%, transparent)`, borderRadius: "999px", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
     inside.replaceChildren(around, copy);
     /* The bent copy keeps the tabs' ground only; their icons and words go in the layer over the glass. */
-    copy.querySelectorAll<HTMLElement>(".gt-mark").forEach((el) => { el.style.visibility = "hidden"; });
+    copy.querySelectorAll<HTMLElement>(".lg-mark").forEach((el) => { el.style.visibility = "hidden"; });
     const plain = row.cloneNode(true) as HTMLElement;
-    plain.querySelectorAll(".gt-lens, .gt-pill, .gt-drop").forEach((el) => el.remove());
+    plain.querySelectorAll(".lg-lens, .lg-pill, .lg-drop").forEach((el) => el.remove());
     plain.querySelectorAll("[id]").forEach(anonymous);
-    plain.removeAttribute("data-glass-tabbar");
+    plain.removeAttribute("data-liquid-glass");
     Object.assign(plain.style, { position: "absolute", left: "0", top: "0", width: `${W}px`, height: `${H}px`, background: "none", borderColor: "transparent", boxShadow: "none", backdropFilter: "none", webkitBackdropFilter: "none", pointerEvents: "none", translate: "none", scale: "none" });
     Object.assign(marksLayer.style, { width: `${W}px`, height: `${H}px` });
     marksLayer.replaceChildren(plain);
-    twins = [...plain.querySelectorAll<HTMLElement>(".gt-mark")];
+    twins = [...plain.querySelectorAll<HTMLElement>(".lg-mark")];
     /* A badge is never the copy's: the real one stands whole over the lens. */
     plain.querySelectorAll<HTMLElement>("[data-badge]").forEach((el) => { el.style.visibility = "hidden"; });
     /* The fringe is worked out against the glass as drawn, so it is told the wash; the wash itself is one
-       layer over the whole lens (.gt-drop-bend::after), so it has no edge where the bar's own ends. */
+       layer over the whole lens (.lg-drop-bend::after), so it has no edge where the bar's own ends. */
     ground?.reset(colour(getComputedStyle(copy).backgroundColor));
     copy.style.background = "none";
     inked = "";
@@ -1258,7 +1258,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
     for (const [i, mark] of real.entries()) {
       /* A pressed tab shrinks; under the lens it keeps its size, or its two halves would not meet. */
       const still = shown ? "none" : "";
-      const tab = mark.closest<HTMLElement>(".gt-tab");
+      const tab = mark.closest<HTMLElement>(".lg-tab");
       if (tab && tab.style.scale !== still) tab.style.scale = still;
       const drawing = mark.querySelector<SVGElement>("svg");
       if (drawing && drawing.style.scale !== still) drawing.style.scale = still;
@@ -1449,7 +1449,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
   const down = (e: PointerEvent) => {
     /* A new press: a click that follows is its own, never the last one's echo. */
     picked = -1e9;
-    if (still.matches || !row || !(e.target as Element).closest?.(".gt-tab")) return;
+    if (still.matches || !row || !(e.target as Element).closest?.(".lg-tab")) return;
     const pill = pillEl()?.getBoundingClientRect();
     if (!pill?.width) return;
     held = true;
@@ -1525,7 +1525,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
   window.addEventListener("pointercancel", up, { passive: true });
   row?.addEventListener("click", clicked, true);
   row?.addEventListener("contextmenu", menu);
-  row?.setAttribute("data-gt-lens", "");
+  row?.setAttribute("data-lg-lens", "");
 
   return {
     shape(next: Rim, cw: number, ch: number) {
@@ -1542,7 +1542,7 @@ function lightUp(host: HTMLElement, canvas: HTMLCanvasElement, pageCopy: () => H
       put(false);
       drop.remove();
       defs.remove();
-      row?.removeAttribute("data-gt-lens");
+      row?.removeAttribute("data-lg-lens");
       row?.removeEventListener("pointerdown", down);
       row?.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);

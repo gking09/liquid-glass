@@ -1,70 +1,70 @@
 /*
- * glass-tabbar
+ * liquid-glass
  *
  * Everything you are meant to change is a variable on the bar:
  *
- *   --gt-accent        the selected tab, and the colour inside the lens
- *   --gt-ink           an unselected tab's icon and label
- *   --gt-glass         the glass's own colour
- *   --gt-rim           the lit edge
- *   --gt-ground        the page colour behind the bar (found for you)
- *   --gt-height        the bar's height
- *   --gt-inset         its gap from the screen's edges
- *   --gt-max-width     how wide it grows
- *   --gt-blur          frost in the middle, in pixels
- *   --gt-bend          how hard the rim bends what is behind it, in pixels
- *   --gt-rainbow       1 for the colour fringe, 0 for none
+ *   --lg-accent        the selected tab, and the colour inside the lens
+ *   --lg-ink           an unselected tab's icon and label
+ *   --lg-glass         the glass's own colour
+ *   --lg-rim           the lit edge
+ *   --lg-ground        the page colour behind the bar (found for you)
+ *   --lg-height        the bar's height
+ *   --lg-inset         its gap from the screen's edges
+ *   --lg-max-width     how wide it grows
+ *   --lg-blur          frost in the middle, in pixels
+ *   --lg-bend          how hard the rim bends what is behind it, in pixels
+ *   --lg-rainbow       1 for the colour fringe, 0 for none
  */
 
-[data-glass-tabbar] {
-  --gt-accent: #2563eb;
-  --gt-ink: #4b5563;
-  --gt-glass: #ffffff;
-  --gt-rim: #ffffff;
-  --gt-shadow-color: #0b1220;
-  --gt-height: 64px;
-  --gt-inset: 12px;
-  --gt-max-width: 480px;
-  --gt-blur: 6px;
-  --gt-bend: 22;
-  --gt-rainbow: 1;
-  --gt-pill-inset: 4px;
-  --gt-font-size: 11px;
-  --gt-icon-size: 22px;
-  --gt-ease: cubic-bezier(0.34, 1.32, 0.5, 1);
+[data-liquid-glass] {
+  --lg-accent: #2563eb;
+  --lg-ink: #4b5563;
+  --lg-glass: #ffffff;
+  --lg-rim: #ffffff;
+  --lg-shadow-color: #0b1220;
+  --lg-height: 64px;
+  --lg-inset: 12px;
+  --lg-max-width: 480px;
+  --lg-blur: 6px;
+  --lg-bend: 22;
+  --lg-rainbow: 1;
+  --lg-pill-inset: 4px;
+  --lg-font-size: 11px;
+  --lg-icon-size: 22px;
+  --lg-ease: cubic-bezier(0.34, 1.32, 0.5, 1);
 
   /* Worked out from the above. Change the pieces, not these. */
-  --gt-fill: linear-gradient(
+  --lg-fill: linear-gradient(
     168deg,
-    color-mix(in srgb, var(--gt-glass) 40%, transparent),
-    color-mix(in srgb, var(--gt-glass) 22%, transparent) 38%,
-    color-mix(in srgb, var(--gt-glass) 20%, transparent) 70%,
-    color-mix(in srgb, var(--gt-glass) 32%, transparent)
+    color-mix(in srgb, var(--lg-glass) 40%, transparent),
+    color-mix(in srgb, var(--lg-glass) 22%, transparent) 38%,
+    color-mix(in srgb, var(--lg-glass) 20%, transparent) 70%,
+    color-mix(in srgb, var(--lg-glass) 32%, transparent)
   );
-  --gt-edge:
-    inset 1px 1px 0.5px var(--gt-rim),
-    inset -1px -1px 0.5px color-mix(in srgb, var(--gt-rim) 80%, transparent),
-    inset 0 0 6px color-mix(in srgb, var(--gt-rim) 45%, transparent),
-    inset 0 0 10px color-mix(in srgb, var(--gt-rim) 40%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--gt-shadow-color) 12%, transparent),
-    0 8px 28px color-mix(in srgb, var(--gt-shadow-color) 14%, transparent);
+  --lg-edge:
+    inset 1px 1px 0.5px var(--lg-rim),
+    inset -1px -1px 0.5px color-mix(in srgb, var(--lg-rim) 80%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--lg-rim) 45%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--lg-rim) 40%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--lg-shadow-color) 12%, transparent),
+    0 8px 28px color-mix(in srgb, var(--lg-shadow-color) 14%, transparent);
 
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--gt-inset) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--lg-inset) + env(safe-area-inset-bottom, 0px));
   z-index: 50;
-  width: min(calc(100% - 2 * var(--gt-inset)), var(--gt-max-width));
-  height: var(--gt-height);
+  width: min(calc(100% - 2 * var(--lg-inset)), var(--lg-max-width));
+  height: var(--lg-height);
   margin-inline: auto;
-  background: var(--gt-fill);
-  -webkit-backdrop-filter: blur(var(--gt-blur));
-  backdrop-filter: blur(var(--gt-blur));
-  box-shadow: var(--gt-edge);
+  background: var(--lg-fill);
+  -webkit-backdrop-filter: blur(var(--lg-blur));
+  backdrop-filter: blur(var(--lg-blur));
+  box-shadow: var(--lg-edge);
 }
 
 /* The bar's layout, kept apart from where it stands so the lens's copy of it matches. */
-.gt-bar {
+.lg-bar {
   box-sizing: border-box;
   padding-inline: 8px;
   display: flex;
@@ -76,36 +76,36 @@
 
 /* Dark: by the system's setting, or `data-theme="dark"` on the bar or the page. */
 @media (prefers-color-scheme: dark) {
-  [data-glass-tabbar]:not([data-theme="light"]) {
-    --gt-accent: #7aa7ff;
-    --gt-ink: #a7adba;
-    --gt-glass: #262a33;
-    --gt-rim: rgb(255 255 255 / 0.5);
-    --gt-shadow-color: #000000;
+  [data-liquid-glass]:not([data-theme="light"]) {
+    --lg-accent: #7aa7ff;
+    --lg-ink: #a7adba;
+    --lg-glass: #262a33;
+    --lg-rim: rgb(255 255 255 / 0.5);
+    --lg-shadow-color: #000000;
   }
 }
-[data-glass-tabbar][data-theme="dark"],
-[data-theme="dark"] [data-glass-tabbar]:not([data-theme="light"]) {
-  --gt-accent: #7aa7ff;
-  --gt-ink: #a7adba;
-  --gt-glass: #262a33;
-  --gt-rim: rgb(255 255 255 / 0.5);
-  --gt-shadow-color: #000000;
+[data-liquid-glass][data-theme="dark"],
+[data-theme="dark"] [data-liquid-glass]:not([data-theme="light"]) {
+  --lg-accent: #7aa7ff;
+  --lg-ink: #a7adba;
+  --lg-glass: #262a33;
+  --lg-rim: rgb(255 255 255 / 0.5);
+  --lg-shadow-color: #000000;
 }
 
 /* A solid bar for Increase Contrast and Reduce Transparency. */
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-  [data-glass-tabbar] {
-    --gt-fill: var(--gt-glass);
+  [data-liquid-glass] {
+    --lg-fill: var(--lg-glass);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  [data-glass-tabbar] .gt-lens { display: none; }
+  [data-liquid-glass] .lg-lens { display: none; }
 }
 
 /* ---- Tabs ---------------------------------------------------------------- */
 
-.gt-tab {
+.lg-tab {
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -121,9 +121,9 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  color: var(--gt-ink);
+  color: var(--lg-ink);
   font: inherit;
-  font-size: var(--gt-font-size);
+  font-size: var(--lg-font-size);
   font-weight: 500;
   line-height: 1.25;
   text-decoration: none;
@@ -132,13 +132,13 @@
   touch-action: manipulation;
   transition: color 0.25s ease;
 }
-.gt-tab[aria-current]:not([aria-current="false"]) {
-  color: var(--gt-accent);
+.lg-tab[aria-current]:not([aria-current="false"]) {
+  color: var(--lg-accent);
   font-weight: 600;
 }
-.gt-tab svg {
-  width: var(--gt-icon-size);
-  height: var(--gt-icon-size);
+.lg-tab svg {
+  width: var(--lg-icon-size);
+  height: var(--lg-icon-size);
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -146,36 +146,36 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.gt-tab[aria-current]:not([aria-current="false"]) svg { stroke-width: 2.4; }
-.gt-mark { position: relative; display: flex; }
-.gt-label {
+.lg-tab[aria-current]:not([aria-current="false"]) svg { stroke-width: 2.4; }
+.lg-mark { position: relative; display: flex; }
+.lg-label {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.gt-tab:focus-visible {
-  outline: 2px solid var(--gt-accent);
+.lg-tab:focus-visible {
+  outline: 2px solid var(--lg-accent);
   outline-offset: -4px;
 }
 /* The light under a finger, under the icon and label. */
-.gt-tab::before {
+.lg-tab::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 4px 0;
   border-radius: inherit;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--gt-rim) 90%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lg-rim) 90%, transparent), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
-.gt-tab:active::before {
+.lg-tab:active::before {
   opacity: 1;
   transition-duration: 60ms;
 }
 /* A badge: anything marked `data-badge`, inside the icon's wrapper. */
-.gt-tab [data-badge] {
+.lg-tab [data-badge] {
   position: absolute;
   top: -6px;
   left: 13px;
@@ -187,9 +187,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--gt-badge, #f59e0b);
-  color: var(--gt-badge-ink, #1f1300);
-  box-shadow: 0 0 0 2px var(--gt-ground, #fff);
+  background: var(--lg-badge, #f59e0b);
+  color: var(--lg-badge-ink, #1f1300);
+  box-shadow: 0 0 0 2px var(--lg-ground, #fff);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
@@ -198,21 +198,21 @@
 
 /* ---- The highlight on the current tab ------------------------------------ */
 
-.gt-pill {
+.lg-pill {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 999px;
   pointer-events: none;
-  background: color-mix(in srgb, var(--gt-glass) 45%, transparent);
+  background: color-mix(in srgb, var(--lg-glass) 45%, transparent);
   box-shadow:
-    inset 0 0.5px 0.5px var(--gt-rim),
-    inset 0 -0.5px 0.5px color-mix(in srgb, var(--gt-rim) 70%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--gt-accent) 14%, transparent);
+    inset 0 0.5px 0.5px var(--lg-rim),
+    inset 0 -0.5px 0.5px color-mix(in srgb, var(--lg-rim) 70%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--lg-accent) 14%, transparent);
   will-change: transform, width;
 }
-[data-gt-ready] .gt-pill {
-  transition: transform 0.45s var(--gt-ease), width 0.45s var(--gt-ease), opacity 0.2s ease;
+[data-lg-ready] .lg-pill {
+  transition: transform 0.45s var(--lg-ease), width 0.45s var(--lg-ease), opacity 0.2s ease;
 }
 
 /* ---- The glass ------------------------------------------------------------
@@ -220,7 +220,7 @@
  * page (src/lens.ts), with the lit edge drawn over it.
  */
 
-.gt-lens {
+.lg-lens {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -230,52 +230,52 @@
   isolation: isolate;
   contain: strict;
 }
-.gt-lens::after {
+.lg-lens::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: var(--gt-edge);
+  box-shadow: var(--lg-edge);
 }
-.gt-bevel,
-.gt-band,
-.gt-swell,
-.gt-tint {
+.lg-bevel,
+.lg-band,
+.lg-swell,
+.lg-tint {
   position: absolute;
   inset: 0;
 }
 /* The same glass the middle has, so the bent copy does not read as a frame. It sits in the swell so the filter thins it with the rest. */
-.gt-swell {
+.lg-swell {
   overflow: hidden;
-  background: var(--gt-fill), var(--gt-ground, #fff);
+  background: var(--lg-fill), var(--lg-ground, #fff);
 }
 /* The colour of what is behind the bar, blurred and frosted, so over purple the glass turns lavender. */
-.gt-tint {
+.lg-tint {
   overflow: hidden;
   clip-path: inset(0 round 999px);
   opacity: 0.55;
 }
 /* Larger than the bar by the blur's reach, so its edges still have something to blur. */
-.gt-veil {
+.lg-veil {
   position: absolute;
   inset: -32px;
   overflow: hidden;
   filter: blur(16px) saturate(1.5);
 }
-.gt-veil > * { translate: 32px 32px; }
-.gt-tint::after {
+.lg-veil > * { translate: 32px 32px; }
+.lg-tint::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--gt-glass) 55%, transparent);
+  background: color-mix(in srgb, var(--lg-glass) 55%, transparent);
 }
-.gt-tint:empty::after { display: none; }
-.gt-tint *,
-.gt-bevel * {
+.lg-tint:empty::after { display: none; }
+.lg-tint *,
+.lg-bevel * {
   animation: none !important;
   transition: none !important;
 }
-.gt-shine {
+.lg-shine {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -287,7 +287,7 @@
  * in the accent colour.
  */
 
-.gt-drop {
+.lg-drop {
   position: absolute;
   left: 0;
   top: 0;
@@ -296,20 +296,20 @@
   transform-origin: 50% 50%;
   visibility: hidden;
   clip-path: inset(0 round 999px);
-  background: color-mix(in srgb, var(--gt-glass) 4%, transparent);
+  background: color-mix(in srgb, var(--lg-glass) 4%, transparent);
 }
-.gt-drop[data-on] { visibility: visible; }
-.gt-drop::after {
+.lg-drop[data-on] { visibility: visible; }
+.lg-drop::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset 1px 1.5px 0.5px var(--gt-rim),
-    inset -1px -1.5px 0.5px color-mix(in srgb, var(--gt-rim) 80%, transparent),
-    inset 0 0 4px color-mix(in srgb, var(--gt-rim) 30%, transparent);
+    inset 1px 1.5px 0.5px var(--lg-rim),
+    inset -1px -1.5px 0.5px color-mix(in srgb, var(--lg-rim) 80%, transparent),
+    inset 0 0 4px color-mix(in srgb, var(--lg-rim) 30%, transparent);
 }
-.gt-drop-rainbow {
+.lg-drop-rainbow {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -317,59 +317,59 @@
   pointer-events: none;
 }
 /* Larger than the lens, so its rim can look out past the edge. */
-.gt-drop-bend {
+.lg-drop-bend {
   position: absolute;
   overflow: hidden;
   contain: strict;
   isolation: isolate;
 }
 /* The lens's glass: a light wash of the page's colour over the whole of it, so the colour inside matches the bar's. */
-.gt-drop-bend::after {
+.lg-drop-bend::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--gt-ground, #fff) 40%, transparent);
+  background: color-mix(in srgb, var(--lg-ground, #fff) 40%, transparent);
 }
-.gt-drop-page {
+.lg-drop-page {
   position: absolute;
   left: 0;
   top: 0;
-  background: var(--gt-ground, #fff);
+  background: var(--lg-ground, #fff);
 }
 /* Nothing inside may move on its own: that too would give it a layer of its
    own, and the bend stops. */
-.gt-drop *,
-.gt-drop *::before,
-.gt-drop *::after {
+.lg-drop *,
+.lg-drop *::before,
+.lg-drop *::after {
   animation: none !important;
   transition: none !important;
   will-change: auto !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.gt-drop-in {
+.lg-drop-in {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
   height: 100%;
 }
-.gt-drop-marks {
+.lg-drop-marks {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
 }
 /* Inside the lens every tab takes the accent colour. */
-.gt-drop-marks .gt-tab,
-.gt-drop-marks .gt-mark,
-.gt-drop-marks svg { color: var(--gt-accent) !important; }
+.lg-drop-marks .lg-tab,
+.lg-drop-marks .lg-mark,
+.lg-drop-marks svg { color: var(--lg-accent) !important; }
 /* Once the lens is up, the light under the finger is off. */
-.gt-drop[data-up] ~ .gt-tab::before { opacity: 0; transition: none; }
+.lg-drop[data-up] ~ .lg-tab::before { opacity: 0; transition: none; }
 
 /* The bar does not pan the page, select its words or offer a callout under a held finger. */
-[data-gt-lens] {
+[data-lg-lens] {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -377,6 +377,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-gt-ready] .gt-pill { transition: none; }
-  .gt-tab { transition: none; }
+  [data-lg-ready] .lg-pill { transition: none; }
+  .lg-tab { transition: none; }
 }
