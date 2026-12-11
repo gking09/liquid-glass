@@ -1,0 +1,55 @@
+{
+  "name": "glass-tabbar",
+  "version": "1.0.0",
+  "description": "A floating glass tab bar for the web: frosted, with a bent rim and a lens you can drag. One stylesheet, one script, no setup.",
+  "type": "module",
+  "main": "./dist/glass-tabbar.js",
+  "module": "./dist/glass-tabbar.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/glass-tabbar.js"
+    },
+    "./style.css": "./dist/glass-tabbar.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "./dist/glass-tabbar.js",
+    "./dist/glass-tabbar.min.js",
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "node scripts/build.mjs && npx --yes serve . -l 5230"
+  },
+  "keywords": [
+    "tab bar",
+    "tabbar",
+    "bottom navigation",
+    "glass",
+    "liquid glass",
+    "frosted",
+    "css",
+    "mobile",
+    "ios"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gking09/liquid-glass.git"
+  },
+  "homepage": "https://github.com/gking09/liquid-glass#readme",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
